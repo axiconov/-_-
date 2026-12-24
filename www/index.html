@@ -12,60 +12,303 @@
     touch-action: none;
     user-select: none;
   }
-  #lock {
+  #corner {
+    position: fixed;
+    right: 12px;
+    bottom: 10px;
+    color: #b31212;
+    font-size: 12px;
+    letter-spacing: 1px;
+    z-index: 50;
+    text-decoration: none;
+  }
+
+  #stage {
     position: fixed; inset: 0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 14px;
     background: #000;
+    z-index: 20;
+  }
+  #noticeImg {
+    max-width: 70%;
+    max-height: 35vh;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  #noticeText {
+    color: #fff;
+    font-size: 24px;
+    letter-spacing: 4px;
+    margin-top: 14px;
+    opacity: 0; transition: opacity 0.25s;
+  }
+
+  #eyeBox {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
     z-index: 10;
   }
-  #label { color: #b31212; font-size: 18px; letter-spacing: 2px; }
+
+  #eye {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.0;
+    color: #ffffff;
+    text-shadow: 0 0 4px rgba(255,255,255,0.35), 0 0 12px rgba(255,40,40,0.25);
+    white-space: pre;
+    text-align: center;
+    transform: rotate(0deg);
+  }
+  .w { color: #ffffff; }
+  .r { color: #ff2a2a; text-shadow: 0 0 6px #ff2a2a, 0 0 14px #900; }
+  .d { color: #8a8a8a; }
+  .k { color: #000000; text-shadow: none; }
+
+  #exitBox {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+  #label { color: #b31212; font-size: 16px; letter-spacing: 2px; }
   #pass {
     width: 240px; background: #0a0a0a; color: #fff;
-    border: 1px solid #3a0a0a; padding: 10px; font-size: 16px;
+    border: 1px solid #3a0a0a; padding: 8px 12px; font-size: 15px;
     text-align: center; font-family: inherit; outline: none;
   }
   #btn {
     background: #b31212; color: #fff; border: none;
-    padding: 12px 26px; font-size: 18px; letter-spacing: 2px;
+    padding: 10px 24px; font-size: 16px; letter-spacing: 2px;
     font-family: inherit;
   }
   #msg { color: #ff2a2a; font-size: 13px; min-height: 16px; }
-  #bye {
-    display: none;
-    position: fixed; inset: 0;
-    align-items: center; justify-content: center;
-    color: #fff; font-size: 22px; letter-spacing: 3px;
-    background: #000;
-  }
 </style>
 </head>
 <body>
 
-<div id="lock">
-  <div id="label">Введите пароль для выхода</div>
-  <input id="pass" type="text" autocomplete="off">
-  <button id="btn">выход</button>
-  <div id="msg"></div>
+<a id="corner" href="https://t.me/axiconov_TbMA">t.me/axiconov_TbMA</a>
+
+<div id="stage">
+  <img id="noticeImg" src="006ca724d934cfe4e775a98c65269b21.webp" alt="">
+  <div id="noticeText">ВАС ЗАМЕТИЛИ</div>
 </div>
 
-<div id="bye">выход выполнен</div>
+<div id="eyeBox">
+  <pre id="eye"></pre>
+  <div id="exitBox">
+    <div id="label">Введите пароль для выхода</div>
+    <input id="pass" type="text" autocomplete="off">
+    <button id="btn">выход</button>
+    <div id="msg"></div>
+  </div>
+</div>
 
 <script>
 const PASSWORD = "пространство";
 
-history.pushState(null, "", location.href);
-window.addEventListener("popstate", () => {
-  history.pushState(null, "", location.href);
-});
+const stage = document.getElementById("stage");
+const noticeImg = document.getElementById("noticeImg");
+const noticeText = document.getElementById("noticeText");
+const eyeBox = document.getElementById("eyeBox");
 
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    document.getElementById("lock").style.display = "flex";
-    document.getElementById("bye").style.display = "none";
+// MP3 с точным именем файла
+const audio = new Audio("Twilight-Sparkle-(The-Show-Stoppers)-2026-12-24-23-33-Вас-заметили!-Все-ваши-файлы-были-зашифрованы,-н.mp3");
+
+let started = false;
+
+function startSequence() {
+  if (started) return;
+  started = true;
+
+  try { audio.play(); } catch (e) {}
+
+  noticeImg.style.opacity = "1";
+  noticeText.style.opacity = "1";
+
+  setTimeout(() => {
+    noticeImg.style.opacity = "0";
+    noticeText.style.opacity = "0";
+  }, 3000);
+
+  setTimeout(() => {
+    flashScreen();
+  }, 3300);
+}
+
+function flashScreen() {
+  const colors = ["#ffffff", "#000000", "#b31212"];
+  let i = 0;
+  const int = setInterval(() => {
+    stage.style.background = colors[i % colors.length];
+    i++;
+    if (i > 12) {
+      clearInterval(int);
+      stage.style.display = "none";
+      eyeBox.style.display = "flex";
+      document.body.style.background = "#000";
+    }
+  }, 110);
+}
+
+document.addEventListener("pointerdown", startSequence, { passive: true });
+document.addEventListener("touchstart", startSequence, { passive: true });
+document.addEventListener("keydown", startSequence, { passive: true });
+
+// --- Хакерский глаз ---
+const W = 140, H = 34;
+const RAMP = " .·:-=+*#%@";
+const GLITCH = "01░▒▓#@%&$";
+let tick = 0;
+
+let blinkActive = false, blinkProgress = 0, blinkDuration = 320, blinkStart = 0;
+let nextAutoBlink = Date.now() + 3500;
+
+const eye = document.getElementById("eye");
+
+function startBlink() {
+  if (blinkActive) return;
+  blinkActive = true;
+  blinkProgress = 0;
+  blinkStart = Date.now();
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function rand(x, y) {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+}
+function esc(ch) {
+  return ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch;
+}
+
+function render(open, blinkShade) {
+  const cx = W / 2, cy = H / 2;
+  const rx = 66;
+  const ry = Math.max(15 * open, 0.001);
+  const pulse = 1 + Math.sin(tick * 0.9) * 0.04;
+
+  const irisX = 19 * pulse, irisY = 12 * pulse;
+  const pupilX = 7 * pulse, pupilY = 5 * pulse;
+
+  let out = [];
+  for (let y = 0; y < H; y++) {
+    let line = "";
+    for (let x = 0; x < W; x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      const d = Math.sqrt(dx * dx + dy * dy);
+
+      const sideDist = Math.abs(x - cx);
+      const isSideFold = sideDist > rx * 0.95 && sideDist < rx * 1.12 && Math.abs(y - cy) < H * 0.45;
+
+      if (d > 1.16) {
+        if (isSideFold) {
+          const r = rand(x * 0.6, y * 0.6 + tick * 0.2);
+          if (r > 0.82) line += `<span class="d">·</span>`;
+          else if (r > 0.7) line += `<span class="r">+</span>`;
+          else line += " ";
+        } else {
+          const r = rand(x * 0.7, y + tick * 0.25);
+          if (r > 0.996) {
+            const ch = GLITCH[Math.floor(rand(x + 1, y) * GLITCH.length)];
+            line += `<span class="r">${esc(ch)}</span>`;
+          } else line += " ";
+        }
+        continue;
+      }
+      if (d > 1.0) { line += `<span class="d">.</span>`; continue; }
+
+      const ex = (x - cx) / irisX;
+      const ey = (y - cy) / irisY;
+      const e = Math.sqrt(ex * ex + ey * ey);
+
+      const px = (x - cx) / pupilX;
+      const py = (y - cy) / pupilY;
+      const p = Math.sqrt(px * px + py * py);
+
+      if (p < 1) {
+        const glint = Math.abs((x - cx) + 2.8) < 2.4 && Math.abs((y - cy) + 1.8) < 1.8;
+        if (glint) { line += `<span class="w">@</span>`; continue; }
+        const r = rand(x, y + tick);
+        const ch = r > 0.7 ? "#" : (r > 0.4 ? "%" : ":");
+        line += `<span class="k">${esc(ch)}</span>`;
+        continue;
+      }
+      if (e < 1) {
+        const ang = Math.atan2(ey, ex);
+        const fibers = (Math.sin(ang * 38 + tick * 1.0) + 1) / 2;
+        const fine = (Math.sin(ang * 84 - tick * 0.6) + 1) / 2;
+        const edge = (e - 0.35) / 0.65;
+        const rings = (Math.sin(e * 8 - tick * 0.7) + 1) / 2;
+        let shade = 0.16 + fibers * 0.32 + fine * 0.16 + rings * 0.16 + clamp(edge, 0, 1) * 0.26;
+        shade += (rand(x, y) - 0.5) * 0.14;
+        shade *= (1 - blinkShade * 0.45);
+        shade = clamp(shade, 0, 1);
+        const ch = RAMP[Math.floor(shade * (RAMP.length - 1))];
+        if (shade < 0.18) line += `<span class="k">${esc(ch)}</span>`;
+        else line += `<span class="r">${esc(ch)}</span>`;
+        continue;
+      }
+
+      const outer = clamp(1 - d, 0, 1);
+      const r = rand(x * 0.5, y * 0.5 + tick * 0.3);
+      if (outer < 0.16) {
+        if (r > 0.78) {
+          const ch = GLITCH[Math.floor(rand(x, y) * GLITCH.length)];
+          line += `<span class="r">${esc(ch)}</span>`;
+        } else line += " ";
+      } else if (outer < 0.42) {
+        line += r > 0.62 ? `<span class="w">·</span>` : (r > 0.9 ? `<span class="r">+</span>` : " ");
+      } else if (outer < 0.72) {
+        line += r > 0.78 ? `<span class="d">.</span>` : " ";
+      } else {
+        line += r > 0.9 ? `<span class="d">·</span>` : " ";
+      }
+    }
+    out.push(line);
   }
-});
+  return out.join("\n");
+}
+
+let lastFrame = "";
+let lastTime = 0;
+const FPS_INTERVAL = 40;
+
+function loop(now) {
+  if (!blinkActive && Date.now() >= nextAutoBlink) {
+    startBlink();
+    nextAutoBlink = Date.now() + 3500 + Math.random() * 1500;
+  }
+
+  if (blinkActive) {
+    const p = (Date.now() - blinkStart) / blinkDuration;
+    if (p >= 1) {
+      blinkActive = false;
+      blinkProgress = 0;
+    } else {
+      blinkProgress = (1 - Math.cos(p * Math.PI * 2)) / 2;
+    }
+  } else {
+    blinkProgress = 0;
+  }
+
+  if (now - lastTime >= FPS_INTERVAL) {
+    lastTime = now;
+    tick += 0.2;
+
+    let open = 1 - blinkProgress * 0.92;
+    let blinkShade = blinkProgress;
+
+    const frame = render(open, blinkShade);
+    if (frame !== lastFrame) {
+      eye.innerHTML = frame;
+      lastFrame = frame;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 
 document.getElementById("btn").onclick = () => {
   const val = document.getElementById("pass").value.trim().toLowerCase();
@@ -73,8 +316,7 @@ document.getElementById("btn").onclick = () => {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
       window.Capacitor.Plugins.App.exitApp();
     } else {
-      document.getElementById("lock").style.display = "none";
-      document.getElementById("bye").style.display = "flex";
+      document.body.innerHTML = '<div style="color:#fff;display:flex;align-items:center;justify-content:center;height:100%;font-family:monospace;font-size:20px;background:#000">выход выполнен</div>';
     }
   } else {
     document.getElementById("msg").textContent = "неверный пароль";
