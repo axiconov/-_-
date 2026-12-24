@@ -18,9 +18,21 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync
+
+      - name: Set app icon
+        run: |
+          if [ -f icon.jpg ]; then
+            cp icon.jpg android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+            cp icon.jpg android/app/src/main/res/mipmap-xxhdpi/ic_launcher.jpg
+            cp icon.jpg android/app/src/main/res/mipmap-xhdpi/ic_launcher.jpg
+            cp icon.jpg android/app/src/main/res/mipmap-hdpi/ic_launcher.jpg
+            cp icon.jpg android/app/src/main/res/mipmap-mdpi/ic_launcher.jpg
+          fi
+
       - run: chmod +x android/gradlew
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: locker-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
